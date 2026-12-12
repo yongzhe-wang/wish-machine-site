@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Review helper, never linked from the site: shows one page in a 390 px wide iframe.
+     Headless Chrome will not make its window that narrow, so the phone width is set on the iframe instead.
+     ?u=<path>&h=<px>: h is the iframe height; without it the iframe grows to the page's full height. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#111814}iframe{display:block;border:0;width:390px}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search), f = document.getElementById('f');
+f.style.height = (q.get('h') || 844) + 'px';
+// After the page and its fonts load, grow the iframe to the page height (same origin, so it can be read).
+f.onload = async () => {
+  const d = f.contentDocument;
+  await d.fonts.ready;
+  if (!q.get('h')) f.style.height = d.documentElement.scrollHeight + 'px';
+  document.body.dataset.ready = f.style.height;
+};
+f.src = q.get('u');
+</script></body></html>
